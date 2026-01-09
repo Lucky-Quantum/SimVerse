@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - SimVerse</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #0f172a;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --accent-dark: #0284c7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --border: #334155;
+            --surface: rgba(30, 41, 59, 0.9);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --bg-tertiary: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent: #0284c7;
+            --accent-dark: #0c63e4;
+            --success: #16a34a;
+            --warning: #d97706;
+            --border: #cbd5e1;
+            --surface: rgba(241, 245, 249, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 2px solid var(--accent);
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(56, 189, 248, 0.1);
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--accent) 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        nav a:hover, nav a.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .page-title {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent) 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px var(--accent);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-change {
+            font-size: 0.85em;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .stat-change.negative {
+            color: #ef4444;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .chart-container:hover {
+            border-color: var(--accent);
+            box-shadow: 0 8px 24px var(--accent);
+        }
+
+        .chart-title {
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin: 15px 0;
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .skill-item {
+            margin-bottom: 20px;
+        }
+
+        .skill-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .skill-name {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .skill-percent {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .activity-table {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .activity-row {
+            display: grid;
+            grid-template-columns: 1fr 100px 120px;
+            gap: 15px;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+        }
+
+        .activity-row:last-child {
+            border-bottom: none;
+        }
+
+        .activity-row:hover {
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+        }
+
+        .theme-toggle {
+            display: flex;
+            gap: 8px;
+        }
+
+        .theme-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+        }
+
+        .goals-section {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .goal-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .goal-name {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .goal-status {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 1.8em;
+            }
+
+            .activity-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="index.html" class="logo">🚀 SimVerse</a>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="simulator.html">Simulator</a>
+                <a href="ai-tutor.html">AI Tutor</a>
+                <a href="challenges.html">Challenges</a>
+                <a href="analytics.html" class="active">Analytics</a>
+            </nav>
+            <div class="theme-toggle">
+                <button class="theme-btn" onclick="setTheme('dark')" title="Dark Theme">🌙</button>
+                <button class="theme-btn" onclick="setTheme('light')" title="Light Theme">☀️</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title">📊 Analytics Dashboard</h1>
+        <p class="page-subtitle">Track your learning progress and identify improvement areas</p>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Simulations</div>
+                <div class="stat-number" id="totalSims">24</div>
+                <div class="stat-change">↑ 8 this week</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Challenges Solved</div>
+                <div class="stat-number" id="challengesSolved">3/6</div>
+                <div class="stat-change">50% Completion</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">AI Questions Asked</div>
+                <div class="stat-number" id="questionsAsked">12</div>
+                <div class="stat-change">→ 2 since yesterday</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Learning Streak</div>
+                <div class="stat-number" id="streak">7</div>
+                <div class="stat-change">Days consecutive</div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-container">
+                <div class="chart-title">📈 Skill Proficiency</div>
+                
+                <div class="skill-item">
+                    <div class="skill-label">
+                        <span class="skill-name">Projectile Motion Fundamentals</span>
+                        <span class="skill-percent">85%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 85%;">85%</div>
+                    </div>
+                </div>
+
+                <div class="skill-item">
+                    <div class="skill-label">
+                        <span class="skill-name">Range & Trajectory Calculation</span>
+                        <span class="skill-percent">72%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 72%;">72%</div>
+                    </div>
+                </div>
+
+                <div class="skill-item">
+                    <div class="skill-label">
+                        <span class="skill-name">Multi-Planet Physics</span>
+                        <span class="skill-percent">55%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 55%;">55%</div>
+                    </div>
+                </div>
+
+                <div class="skill-item">
+                    <div class="skill-label">
+                        <span class="skill-name">Advanced Problem Solving</span>
+                        <span class="skill-percent">40%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 40%;">40%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">📅 Recent Activity</div>
+                
+                <table class="activity-table">
+                    <tr class="activity-row">
+                        <td>🎯 Launched Simulator</td>
+                        <td style="color: var(--text-secondary);">v=35m/s, θ=45°</td>
+                        <td style="color: var(--text-secondary); text-align: right;">2h ago</td>
+                    </tr>
+                    <tr class="activity-row">
+                        <td>🤖 Asked AI Question</td>
+                        <td style="color: var(--text-secondary);">"Optimal angle"</td>
+                        <td style="color: var(--text-secondary); text-align: right;">4h ago</td>
+                    </tr>
+                    <tr class="activity-row">
+                        <td>✅ Solved Challenge #2</td>
+                        <td style="color: var(--success); font-weight: 600;">+75 pts</td>
+                        <td style="color: var(--text-secondary); text-align: right;">1d ago</td>
+                    </tr>
+                    <tr class="activity-row">
+                        <td>📊 Comparison Analysis</td>
+                        <td style="color: var(--text-secondary);">4 trajectories</td>
+                        <td style="color: var(--text-secondary); text-align: right;">2d ago</td>
+                    </tr>
+                    <tr class="activity-row">
+                        <td>⚡ Viewed Tutorial</td>
+                        <td style="color: var(--text-secondary);">"Range Formula"</td>
+                        <td style="color: var(--text-secondary); text-align: right;">3d ago</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="goals-section">
+            <div class="chart-title">🎯 Learning Goals</div>
+            
+            <div class="goal-item">
+                <div>
+                    <div class="goal-name">Master all projectile motion concepts</div>
+                    <div style="color: var(--text-secondary); font-size: 0.85em; margin-top: 5px;">Target: 90% skill proficiency</div>
+                </div>
+                <div class="goal-status">In Progress (85%)</div>
+            </div>
+
+            <div class="goal-item">
+                <div>
+                    <div class="goal-name">Complete all 6 challenges</div>
+                    <div style="color: var(--text-secondary); font-size: 0.85em; margin-top: 5px;">Current: 3/6 solved</div>
+                </div>
+                <div class="goal-status">In Progress (50%)</div>
+            </div>
+
+            <div class="goal-item">
+                <div>
+                    <div class="goal-name">30-day learning streak</div>
+                    <div style="color: var(--text-secondary); font-size: 0.85em; margin-top: 5px;">Current: 7/30 days</div>
+                </div>
+                <div class="goal-status">In Progress (23%)</div>
+            </div>
+
+            <div class="goal-item">
+                <div>
+                    <div class="goal-name">Ask 50 AI tutor questions</div>
+                    <div style="color: var(--text-secondary); font-size: 0.85em; margin-top: 5px;">Current: 12/50 questions</div>
+                </div>
+                <div class="goal-status">In Progress (24%)</div>
+            </div>
+
+            <div class="goal-item" style="border-left-color: var(--success); background: rgba(34, 197, 94, 0.1);">
+                <div>
+                    <div class="goal-name">Complete first simulator session</div>
+                    <div style="color: var(--text-secondary); font-size: 0.85em; margin-top: 5px;">Completed on: Jan 5</div>
+                </div>
+                <div class="goal-status" style="color: var(--success);">✅ Completed</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        setTheme(savedTheme);
+
+        // Animate stats on load
+        window.addEventListener('load', () => {
+            animateCounter('totalSims', 0, 24, 1000);
+            animateCounter('questionsAsked', 0, 12, 1000);
+            animateCounter('streak', 0, 7, 1000);
+        });
+
+        function animateCounter(id, start, end, duration) {
+            const element = document.getElementById(id);
+            const increment = (end - start) / (duration / 50);
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= end) {
+                    element.textContent = end;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 50);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tutor - SimVerse</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #0f172a;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --accent-dark: #0284c7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --border: #334155;
+            --surface: rgba(30, 41, 59, 0.9);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --bg-tertiary: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent: #0284c7;
+            --accent-dark: #0c63e4;
+            --success: #16a34a;
+            --warning: #d97706;
+            --border: #cbd5e1;
+            --surface: rgba(241, 245, 249, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 2px solid var(--accent);
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(56, 189, 248, 0.1);
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--accent) 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        nav a:hover, nav a.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .page-title {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent) 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        .tutor-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            height: 600px;
+        }
+
+        .chat-panel {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.ai {
+            justify-content: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: var(--success);
+        }
+
+        .message-content {
+            max-width: 70%;
+            background: var(--bg-tertiary);
+            padding: 12px 16px;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        .message.ai .message-content {
+            border-left: 3px solid var(--accent);
+        }
+
+        .message.user .message-content {
+            background: var(--accent);
+            color: white;
+            border-left: 3px solid var(--accent);
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            color: var(--text-primary);
+            font-size: 0.95em;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--accent);
+        }
+
+        .sidebar {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .sidebar h3 {
+            color: var(--accent);
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .suggested-question {
+            background: var(--bg-tertiary);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .suggested-question:hover {
+            background: var(--accent);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .quick-stats {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid var(--success);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .quick-stats h4 {
+            color: var(--success);
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.85em;
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .theme-toggle {
+            display: flex;
+            gap: 8px;
+        }
+
+        .theme-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 1024px) {
+            .tutor-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .chat-messages {
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 1.8em;
+            }
+
+            nav {
+                gap: 10px;
+            }
+
+            nav a {
+                padding: 6px 12px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="index.html" class="logo">🚀 SimVerse</a>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="simulator.html">Simulator</a>
+                <a href="ai-tutor.html" class="active">AI Tutor</a>
+                <a href="challenges.html">Challenges</a>
+                <a href="analytics.html">Analytics</a>
+            </nav>
+            <div class="theme-toggle">
+                <button class="theme-btn" onclick="setTheme('dark')" title="Dark Theme">🌙</button>
+                <button class="theme-btn" onclick="setTheme('light')" title="Light Theme">☀️</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title">🤖 AI Learning Coach</h1>
+        <p class="page-subtitle">Ask questions and learn physics concepts interactively</p>
+
+        <div class="tutor-container">
+            <div class="chat-panel">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai">
+                        <div class="message-avatar">🤖</div>
+                        <div class="message-content">
+                            <strong>AI Tutor:</strong> Hello! I'm your physics tutor. Ask me anything about projectile motion, forces, kinematics, and more. I'm here to help you understand concepts and solve problems!
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="userInput" placeholder="Ask your physics question...">
+                    <button class="send-btn" onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <h3>📚 Suggested Topics</h3>
+                <div class="suggested-question" onclick="askQuestion('What is projectile motion?')">
+                    What is projectile motion?
+                </div>
+                <div class="suggested-question" onclick="askQuestion('How does gravity affect trajectory?')">
+                    How does gravity affect trajectory?
+                </div>
+                <div class="suggested-question" onclick="askQuestion('What angle gives maximum range?')">
+                    What angle gives maximum range?
+                </div>
+                <div class="suggested-question" onclick="askQuestion('Explain the time of flight formula')">
+                    Explain time of flight formula
+                </div>
+                <div class="suggested-question" onclick="askQuestion('What is the optimal launch angle?')">
+                    What is the optimal launch angle?
+                </div>
+
+                <div class="quick-stats">
+                    <h4>Your Progress</h4>
+                    <div class="stat-item">
+                        <span>Questions Asked:</span>
+                        <span class="stat-value" id="questionsCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Topics Covered:</span>
+                        <span class="stat-value" id="topicsCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Learning Streak:</span>
+                        <span class="stat-value" id="streakCount">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let questionsAsked = 0;
+        let topicsCovered = new Set();
+
+        const aiResponses = {
+            "projectile motion": "Projectile motion is the motion of an object thrown or projected into the air. It follows a parabolic path due to gravity. The object has both horizontal and vertical components of velocity.",
+            "gravity": "Gravity is a force that pulls objects towards Earth's center (9.81 m/s²). On other planets, gravity varies: Moon (1.62 m/s²), Mars (3.71 m/s²). Gravity affects the vertical motion of projectiles.",
+            "angle": "The launch angle is crucial! 45° gives the maximum range on flat ground. Angles above 45° prioritize height, while angles below 45° prioritize range. Try different angles in the simulator!",
+            "range": "Range is the horizontal distance traveled by a projectile. The formula is: Range = (v₀² × sin(2θ)) / g. It depends on initial velocity, launch angle, and gravity.",
+            "time of flight": "Time of flight is how long the projectile stays in the air. It depends on the vertical component of velocity and gravity. Use: t = (2 × v₀ × sin(θ)) / g",
+            "maximum height": "Maximum height occurs when the vertical velocity becomes zero. It's calculated when t = (v₀ × sin(θ)) / g. Higher angles result in greater heights.",
+            "velocity": "Initial velocity is how fast the object starts moving. Higher velocities result in greater range and height. You can adjust it in the simulator from 5 to 100 m/s.",
+            "impact speed": "Impact speed is the final velocity when the projectile hits the ground. It includes both horizontal and vertical components. Use Pythagorean theorem: v = √(vx² + vy²)",
+            "default": "Great question! Try simulating different scenarios in our simulator to see how parameters affect motion. You can also check the analytics dashboard to track your learning!"
+        };
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        setTheme(savedTheme);
+
+        function getAIResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+            let response = "";
+
+            for (const [key, value] of Object.entries(aiResponses)) {
+                if (message.includes(key)) {
+                    response = value;
+                    topicsCovered.add(key);
+                    break;
+                }
+            }
+
+            if (!response) {
+                response = aiResponses.default;
+            }
+
+            return response;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+
+            // Get AI response
+            const response = getAIResponse(message);
+            setTimeout(() => {
+                addMessage(response, 'ai');
+            }, 500);
+
+            questionsAsked++;
+            document.getElementById('questionsCount').textContent = questionsAsked;
+            document.getElementById('topicsCount').textContent = topicsCovered.size;
+            document.getElementById('streakCount').textContent = Math.floor(questionsAsked / 3);
+        }
+
+        function askQuestion(question) {
+            document.getElementById('userInput').value = question;
+            sendMessage();
+        }
+
+        function addMessage(text, sender) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+
+            const avatar = sender === 'ai' ? '🤖' : '👤';
+            const name = sender === 'ai' ? 'AI Tutor' : 'You';
+
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    ${sender === 'ai' ? `<strong>${name}:</strong> ` : ''}${text}
+                </div>
+            `;
+
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        document.getElementById('userInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

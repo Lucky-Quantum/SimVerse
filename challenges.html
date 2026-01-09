@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge Mode - SimVerse</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #0f172a;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --accent-dark: #0284c7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --border: #334155;
+            --surface: rgba(30, 41, 59, 0.9);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --bg-tertiary: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent: #0284c7;
+            --accent-dark: #0c63e4;
+            --success: #16a34a;
+            --warning: #d97706;
+            --border: #cbd5e1;
+            --surface: rgba(241, 245, 249, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 2px solid var(--accent);
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(56, 189, 248, 0.1);
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--accent) 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        nav a:hover, nav a.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .page-title {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent) 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        .challenges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .challenge-card {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .challenge-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+        }
+
+        .challenge-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 12px 32px var(--accent);
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .difficulty.easy {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+
+        .difficulty.medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .difficulty.hard {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .challenge-title {
+            font-size: 1.4em;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .challenge-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .challenge-problem {
+            background: var(--bg-tertiary);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--accent);
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .challenge-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .points {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px var(--accent);
+        }
+
+        .leaderboard {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .leaderboard h2 {
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+        }
+
+        .leaderboard-header {
+            display: grid;
+            grid-template-columns: 50px 1fr 100px 120px;
+            gap: 15px;
+            padding: 15px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .leaderboard-row {
+            display: grid;
+            grid-template-columns: 50px 1fr 100px 120px;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+        }
+
+        .leaderboard-row:hover {
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+        }
+
+        .rank {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+
+        .medal {
+            font-size: 1.5em;
+        }
+
+        .theme-toggle {
+            display: flex;
+            gap: 8px;
+        }
+
+        .theme-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+        }
+
+        @media (max-width: 768px) {
+            .challenges-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 1.8em;
+            }
+
+            .leaderboard-header,
+            .leaderboard-row {
+                grid-template-columns: 40px 1fr 80px;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="index.html" class="logo">🚀 SimVerse</a>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="simulator.html">Simulator</a>
+                <a href="ai-tutor.html">AI Tutor</a>
+                <a href="challenges.html" class="active">Challenges</a>
+                <a href="analytics.html">Analytics</a>
+            </nav>
+            <div class="theme-toggle">
+                <button class="theme-btn" onclick="setTheme('dark')" title="Dark Theme">🌙</button>
+                <button class="theme-btn" onclick="setTheme('light')" title="Light Theme">☀️</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title">⚡ Challenge Mode</h1>
+        <p class="page-subtitle">Test your physics knowledge with auto-generated problems</p>
+
+        <div class="challenges-grid">
+            <div class="challenge-card">
+                <span class="difficulty easy">Easy</span>
+                <h3 class="challenge-title">🎯 Basic Range</h3>
+                <p class="challenge-description">Calculate the range of a projectile on Earth.</p>
+                <div class="challenge-problem">
+                    A projectile is launched at 20 m/s at 45°.
+                    Find the horizontal range.
+                    (Assume g = 9.81 m/s²)
+                </div>
+                <div class="challenge-footer">
+                    <span class="points">+50 pts</span>
+                    <button class="start-btn" onclick="startChallenge(1)">Solve →</button>
+                </div>
+            </div>
+
+            <div class="challenge-card">
+                <span class="difficulty easy">Easy</span>
+                <h3 class="challenge-title">⏱️ Time of Flight</h3>
+                <p class="challenge-description">Determine how long a projectile stays airborne.</p>
+                <div class="challenge-problem">
+                    Launch angle: 30°
+                    Initial velocity: 25 m/s
+                    Initial height: 0m
+                    How long is the projectile in the air?
+                </div>
+                <div class="challenge-footer">
+                    <span class="points">+50 pts</span>
+                    <button class="start-btn" onclick="startChallenge(2)">Solve →</button>
+                </div>
+            </div>
+
+            <div class="challenge-card">
+                <span class="difficulty medium">Medium</span>
+                <h3 class="challenge-title">📈 Maximum Height</h3>
+                <p class="challenge-description">Find the peak height of a trajectory.</p>
+                <div class="challenge-problem">
+                    Initial velocity: 35 m/s at 60°
+                    Initial height: 5m
+                    Calculate maximum height above ground.
+                </div>
+                <div class="challenge-footer">
+                    <span class="points">+75 pts</span>
+                    <button class="start-btn" onclick="startChallenge(3)">Solve →</button>
+                </div>
+            </div>
+
+            <div class="challenge-card">
+                <span class="difficulty medium">Medium</span>
+                <h3 class="challenge-title">🌙 Lunar Motion</h3>
+                <p class="challenge-description">Compare projectile motion on different planets.</p>
+                <div class="challenge-problem">
+                    Same projectile (v=30 m/s, θ=45°) on Earth and Moon.
+                    Find the ratio of ranges.
+                    (g_earth=9.81, g_moon=1.62)
+                </div>
+                <div class="challenge-footer">
+                    <span class="points">+100 pts</span>
+                    <button class="start-btn" onclick="startChallenge(4)">Solve →</button>
+                </div>
+            </div>
+
+            <div class="challenge-card">
+                <span class="difficulty hard">Hard</span>
+                <h3 class="challenge-title">🚀 Complex Trajectory</h3>
+                <p class="challenge-description">Solve multi-step projectile motion problem.</p>
+                <div class="challenge-problem">
+                    Projectile from cliff (h=50m) at v=40 m/s, θ=35°
+                    Find: (1) Time to hit ground (2) Impact speed
+                    (3) Horizontal distance traveled
+                </div>
+                <div class="challenge-footer">
+                    <span class="points">+150 pts</span>
+                    <button class="start-btn" onclick="startChallenge(5)">Solve →</button>
+                </div>
+            </div>
+
+            <div class="challenge-card">
+                <span class="difficulty hard">Hard</span>
+                <h3 class="challenge-title">🎓 Optimization</h3>
+                <p class="challenge-description">Find optimal parameters for a target.</p>
+                <div class="challenge-problem">
+                    You need to hit a target 100m away at height 25m.
+                    Initial velocity: 50 m/s
+                    What launch angle(s) work?
+                    How many solutions exist?
+                </div>
+                <div class="challenge-footer">
+                    <span class="points">+200 pts</span>
+                    <button class="start-btn" onclick="startChallenge(6)">Solve →</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="leaderboard">
+            <h2>🏆 Top Performers</h2>
+            <div class="leaderboard-header">
+                <div>Rank</div>
+                <div>Player</div>
+                <div>Challenges</div>
+                <div>Total Points</div>
+            </div>
+            <div class="leaderboard-row">
+                <div class="rank"><span class="medal">🥇</span> 1</div>
+                <div>Physics Master</div>
+                <div>6/6</div>
+                <div style="color: var(--accent); font-weight: 600;">625 pts</div>
+            </div>
+            <div class="leaderboard-row">
+                <div class="rank"><span class="medal">🥈</span> 2</div>
+                <div>Science Geek</div>
+                <div>5/6</div>
+                <div style="color: var(--accent); font-weight: 600;">500 pts</div>
+            </div>
+            <div class="leaderboard-row">
+                <div class="rank"><span class="medal">🥉</span> 3</div>
+                <div>Newton's Law</div>
+                <div>4/6</div>
+                <div style="color: var(--accent); font-weight: 600;">375 pts</div>
+            </div>
+            <div class="leaderboard-row">
+                <div class="rank">4</div>
+                <div>You (Guest)</div>
+                <div>0/6</div>
+                <div style="color: var(--accent); font-weight: 600;">0 pts</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        setTheme(savedTheme);
+
+        function startChallenge(challengeId) {
+            const challenges = {
+                1: "Range (45°, 20 m/s): R = v²sin(2θ)/g = 400×sin(90°)/9.81 ≈ 40.77m",
+                2: "Time of Flight (30°, 25 m/s): t = 2v₀sin(θ)/g = 2×25×0.5/9.81 ≈ 2.55s",
+                3: "Max Height (60°, 35 m/s, h₀=5m): h = 5 + (35×√3/2)²/(2×9.81) ≈ 51.7m",
+                4: "Range Ratio = (v²sin(2θ)/g_earth) / (v²sin(2θ)/g_moon) = 9.81/1.62 ≈ 6.05",
+                5: "Complex: Solve 50sin(35°)t - ½(9.81)t² - 50 = 0 → t ≈ 6.19s, Impact ≈ 52.3 m/s",
+                6: "Two solutions exist. Angles ≈ 20° and ≈ 70° both hit the target."
+            };
+
+            alert(`Challenge ${challengeId} Solution:\n\n${challenges[challengeId]}\n\n✅ Check your answer using the simulator!`);
+        }
+    </script>
+</body>
+</html>

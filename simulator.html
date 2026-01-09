@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulator - SimVerse</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #0f172a;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --accent-dark: #0284c7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --border: #334155;
+            --surface: rgba(30, 41, 59, 0.9);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --bg-tertiary: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent: #0284c7;
+            --accent-dark: #0c63e4;
+            --success: #16a34a;
+            --warning: #d97706;
+            --border: #cbd5e1;
+            --surface: rgba(241, 245, 249, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--surface);
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 8px 32px rgba(56, 189, 248, 0.1);
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--accent) 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        nav a:hover, nav a.active {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .theme-toggle {
+            display: flex;
+            gap: 8px;
+        }
+
+        .theme-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, var(--accent) 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .panel:hover {
+            border-color: var(--accent);
+            box-shadow: 0 8px 32px rgba(56, 189, 248, 0.15);
+        }
+
+        .panel h2 {
+            color: var(--accent);
+            margin-bottom: 15px;
+            font-size: 1.4em;
+            border-bottom: 2px solid var(--accent-dark);
+            padding-bottom: 10px;
+        }
+
+        .control-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 0.95em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .label-value {
+            background: var(--accent);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(to right, var(--accent-dark), var(--accent));
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.8);
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.95em;
+            transition: all 0.2s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            box-shadow: 0 0 10px var(--accent);
+            border-color: var(--accent-dark);
+        }
+
+        .preset-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            flex: 1;
+            min-width: 60px;
+            padding: 8px 12px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--accent);
+        }
+
+        .preset-btn.active {
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 0 15px var(--accent);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px var(--accent);
+        }
+
+        .simulation-canvas {
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: crosshair;
+            width: 100%;
+            max-width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .simulation-canvas:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px var(--accent);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .metric-box {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .metric-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px var(--accent);
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.85em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            color: var(--accent);
+            font-size: 1.8em;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        .trajectory-list {
+            max-height: 180px;
+            overflow-y: auto;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .trajectory-item {
+            background: var(--bg-tertiary);
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--accent);
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+        }
+
+        .trajectory-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 2px 8px var(--accent);
+        }
+
+        .remove-btn {
+            width: auto;
+            padding: 4px 8px;
+            font-size: 0.8em;
+            background: #dc2626;
+            margin: 0;
+            transition: all 0.2s ease;
+        }
+
+        .ai-assistant {
+            background: rgba(34, 197, 94, 0.08);
+            border: 2px solid var(--success);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .ai-assistant:hover {
+            box-shadow: 0 4px 16px var(--success);
+        }
+
+        .ai-assistant h3 {
+            color: var(--success);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.05em;
+        }
+
+        .ai-message {
+            background: var(--bg-tertiary);
+            padding: 12px;
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.9em;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--success);
+        }
+
+        .equations-section {
+            margin-top: 20px;
+        }
+
+        .equations-section h3 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .equation {
+            background: var(--bg-tertiary);
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            color: #fbbf24;
+            border-left: 3px solid #fbbf24;
+            transition: all 0.2s ease;
+        }
+
+        .equation:hover {
+            transform: translateX(4px);
+            box-shadow: 0 2px 8px rgba(251, 191, 36, 0.2);
+        }
+
+        .info-card {
+            background: var(--accent);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            nav {
+                gap: 8px;
+            }
+
+            nav a {
+                padding: 6px 10px;
+                font-size: 0.85em;
+            }
+        }
+
+        .legend {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            font-size: 0.85em;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div style="display: flex; gap: 30px; align-items: center; flex-wrap: wrap; flex: 1;">
+            <a href="index.html" class="logo">🚀 SimVerse</a>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="simulator.html" class="active">Simulator</a>
+                <a href="ai-tutor.html">AI Tutor</a>
+                <a href="challenges.html">Challenges</a>
+                <a href="analytics.html">Analytics</a>
+            </nav>
+        </div>
+        <div class="theme-toggle">
+            <button class="theme-btn" onclick="setTheme('dark')" title="Dark Theme">🌙</button>
+            <button class="theme-btn" onclick="setTheme('light')" title="Light Theme">☀️</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1>🎯 Projectile Motion Simulator</h1>
+        <p class="tagline">Master Physics Through Interactive Visualization</p>
+
+        <div class="main-content">
+            <!-- LEFT PANEL: CONTROLS -->
+            <div class="panel">
+                <h2>⚙️ Parameters</h2>
+
+                <div class="info-card">
+                    💡 Adjust the sliders and click "Launch Projectile" to simulate!
+                </div>
+
+                <div class="control-group">
+                    <label>Initial Velocity (m/s)
+                        <span class="label-value" id="velocityDisplay">30</span>
+                    </label>
+                    <input type="range" id="velocity" min="5" max="100" value="30" step="1">
+                    <input type="number" id="velocityNum" min="5" max="100" value="30">
+                </div>
+
+                <div class="control-group">
+                    <label>Launch Angle (°)
+                        <span class="label-value" id="angleDisplay">45</span>
+                    </label>
+                    <input type="range" id="angle" min="0" max="90" value="45" step="1">
+                    <input type="number" id="angleNum" min="0" max="90" value="45">
+                </div>
+
+                <div class="control-group">
+                    <label>Gravity (m/s²)</label>
+                    <div class="preset-buttons">
+                        <button class="preset-btn active" data-gravity="9.81" data-name="Earth">🌍 Earth</button>
+                        <button class="preset-btn" data-gravity="1.62" data-name="Moon">🌙 Moon</button>
+                        <button class="preset-btn" data-gravity="3.71" data-name="Mars">🔴 Mars</button>
+                    </div>
+                    <input type="range" id="gravity" min="0.1" max="20" value="9.81" step="0.1">
+                    <input type="number" id="gravityNum" min="0.1" max="20" value="9.81" step="0.1">
+                </div>
+
+                <div class="control-group">
+                    <label>Initial Height (m)
+                        <span class="label-value" id="heightDisplay">0</span>
+                    </label>
+                    <input type="range" id="height" min="0" max="50" value="0" step="0.5">
+                    <input type="number" id="heightNum" min="0" max="50" value="0" step="0.5">
+                </div>
+
+                <button onclick="startSimulation()">▶️ Launch Projectile</button>
+                <button onclick="addToComparison()">📊 Add to Comparison</button>
+                <button onclick="resetAll()">🔄 Reset All</button>
+
+                <div class="equations-section">
+                    <h3>📐 Physics Equations</h3>
+                    <div class="equation">x(t) = v₀·cos(θ)·t</div>
+                    <div class="equation">y(t) = h₀ + v₀·sin(θ)·t - ½·g·t²</div>
+                    <div class="equation">Range = v₀²·sin(2θ)/g</div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3 style="color: var(--accent); margin-bottom: 15px;">📈 Stored Trajectories</h3>
+                    <div class="trajectory-list" id="trajectoryList">
+                        <p style="color: #64748b; text-align: center; font-size: 0.9em;">No trajectories saved yet</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTER PANEL: SIMULATION CANVAS -->
+            <div class="panel">
+                <h2>🎯 Simulation Viewport</h2>
+                <canvas id="canvas" class="simulation-canvas" width="800" height="500"></canvas>
+                <div class="legend" id="legend"></div>
+            </div>
+
+            <!-- RIGHT PANEL: METRICS & AI -->
+            <div class="panel">
+                <h2>📊 Results</h2>
+
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-label">Time of Flight</div>
+                        <div class="metric-value" id="tof">0.00s</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Max Height</div>
+                        <div class="metric-value" id="maxHeight">0.00m</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Horizontal Range</div>
+                        <div class="metric-value" id="range">0.00m</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Impact Speed</div>
+                        <div class="metric-value" id="impactSpeed">0.00 m/s</div>
+                    </div>
+                </div>
+
+                <div class="ai-assistant">
+                    <h3><span class="status-indicator"></span>🤖 AI Learning Coach</h3>
+                    <div class="ai-message" id="aiMessage">
+                        Adjust the parameters and launch a projectile to receive personalized insights!
+                    </div>
+                    <div id="aiTips" style="font-size: 0.85em; color: var(--success); line-height: 1.6;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        setTheme(savedTheme);
+
+        // STATE MANAGEMENT
+        const state = {
+            velocity: 30,
+            angle: 45,
+            gravity: 9.81,
+            height: 0,
+            isAnimating: false,
+            trajectories: [],
+            currentTrajectory: null
+        };
+
+        // PHYSICS ENGINE
+        class ProjectilePhysics {
+            static calculateTrajectory(v0, angle, g, h0 = 0) {
+                const angleRad = (angle * Math.PI) / 180;
+                const vx = v0 * Math.cos(angleRad);
+                const vy = v0 * Math.sin(angleRad);
+
+                const a = -0.5 * g;
+                const b = vy;
+                const c = h0;
+                const discriminant = b * b - 4 * a * c;
+                const timeOfFlight = discriminant >= 0 ? (-b + Math.sqrt(discriminant)) / (2 * a) : 0;
+
+                const timeMaxHeight = vy / g;
+                const maxHeight = h0 + vy * timeMaxHeight - 0.5 * g * timeMaxHeight * timeMaxHeight;
+
+                const range = vx * timeOfFlight;
+
+                const vyFinal = vy - g * timeOfFlight;
+                const impactSpeed = Math.sqrt(vx * vx + vyFinal * vyFinal);
+
+                const points = [];
+                const steps = 100;
+                for (let i = 0; i <= steps; i++) {
+                    const t = (i / steps) * timeOfFlight;
+                    const x = vx * t;
+                    const y = h0 + vy * t - 0.5 * g * t * t;
+                    points.push({ x, y, t });
+                }
+
+                return {
+                    points,
+                    timeOfFlight,
+                    maxHeight: Math.max(0, maxHeight),
+                    range: Math.max(0, range),
+                    impactSpeed,
+                    vx,
+                    vy
+                };
+            }
+        }
+
+        // UI SYNC
+        function syncControls() {
+            const vel = parseFloat(document.getElementById('velocity').value);
+            const ang = parseFloat(document.getElementById('angle').value);
+            const grav = parseFloat(document.getElementById('gravity').value);
+            const h = parseFloat(document.getElementById('height').value);
+
+            document.getElementById('velocityNum').value = vel;
+            document.getElementById('angleNum').value = ang;
+            document.getElementById('gravityNum').value = grav;
+            document.getElementById('heightNum').value = h;
+
+            document.getElementById('velocityDisplay').textContent = vel;
+            document.getElementById('angleDisplay').textContent = ang;
+            document.getElementById('heightDisplay').textContent = h.toFixed(1);
+
+            state.velocity = vel;
+            state.angle = ang;
+            state.gravity = grav;
+            state.height = h;
+        }
+
+        document.getElementById('velocity').addEventListener('input', syncControls);
+        document.getElementById('angle').addEventListener('input', syncControls);
+        document.getElementById('gravity').addEventListener('input', syncControls);
+        document.getElementById('height').addEventListener('input', syncControls);
+
+        document.getElementById('velocityNum').addEventListener('input', syncControls);
+        document.getElementById('angleNum').addEventListener('input', syncControls);
+        document.getElementById('gravityNum').addEventListener('input', syncControls);
+        document.getElementById('heightNum').addEventListener('input', syncControls);
+
+        // Gravity presets
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                state.gravity = parseFloat(this.dataset.gravity);
+                document.getElementById('gravity').value = state.gravity;
+                document.getElementById('gravityNum').value = state.gravity;
+                updateMetrics();
+            });
+        });
+
+        // RENDERING
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        const SCALE = {
+            x: (canvas.width - 60) / 200,
+            y: (canvas.height - 60) / 100
+        };
+
+        const ORIGIN = {
+            x: 30,
+            y: canvas.height - 30
+        };
+
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+            ctx.lineWidth = 1;
+
+            for (let x = 0; x <= 200; x += 20) {
+                const px = ORIGIN.x + x * SCALE.x;
+                ctx.beginPath();
+                ctx.moveTo(px, ORIGIN.y);
+                ctx.lineTo(px, 20);
+                ctx.stroke();
+            }
+
+            for (let y = 0; y <= 100; y += 10) {
+                const py = ORIGIN.y - y * SCALE.y;
+                ctx.beginPath();
+                ctx.moveTo(ORIGIN.x, py);
+                ctx.lineTo(canvas.width - 20, py);
+                ctx.stroke();
+            }
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(ORIGIN.x, ORIGIN.y);
+            ctx.lineTo(canvas.width - 20, ORIGIN.y);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(ORIGIN.x, ORIGIN.y);
+            ctx.lineTo(ORIGIN.x, 20);
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            for (let x = 0; x <= 200; x += 40) {
+                const px = ORIGIN.x + x * SCALE.x;
+                ctx.fillText(x, px, canvas.height - 5);
+            }
+
+            ctx.textAlign = 'right';
+            for (let y = 0; y <= 100; y += 20) {
+                const py = ORIGIN.y - y * SCALE.y;
+                ctx.fillText(y, ORIGIN.x - 8, py + 4);
+            }
+        }
+
+        function drawTrajectory(trajectory, color = '#38bdf8', lineWidth = 2) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+
+            const firstPoint = trajectory.points[0];
+            const px = ORIGIN.x + firstPoint.x * SCALE.x;
+            const py = ORIGIN.y - firstPoint.y * SCALE.y;
+            ctx.moveTo(px, py);
+
+            for (let point of trajectory.points) {
+                const x = ORIGIN.x + point.x * SCALE.x;
+                const y = ORIGIN.y - point.y * SCALE.y;
+                ctx.lineTo(x, y);
+            }
+
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            const lastPoint = trajectory.points[trajectory.points.length - 1];
+            const endX = ORIGIN.x + lastPoint.x * SCALE.x;
+            const endY = ORIGIN.y - lastPoint.y * SCALE.y;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(endX, endY, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawGrid();
+
+            const colors = ['#38bdf8', '#ec4899', '#22c55e', '#f59e0b'];
+            state.trajectories.forEach((traj, idx) => {
+                drawTrajectory(traj.data, colors[idx % colors.length], 1.5);
+            });
+
+            if (state.currentTrajectory) {
+                drawTrajectory(state.currentTrajectory, '#fbbf24', 3);
+            }
+        }
+
+        function animateProjectile(trajectory) {
+            state.isAnimating = true;
+            let frameIndex = 0;
+            const totalFrames = trajectory.points.length;
+            const animSpeed = 30;
+
+            function animate() {
+                if (frameIndex >= totalFrames) {
+                    state.isAnimating = false;
+                    return;
+                }
+
+                render();
+
+                const colors = ['#38bdf8', '#ec4899', '#22c55e', '#f59e0b'];
+                state.trajectories.forEach((traj, idx) => {
+                    drawTrajectory(traj.data, colors[idx % colors.length], 1.5);
+                });
+
+                drawTrajectory(trajectory, '#fbbf24', 3);
+
+                const point = trajectory.points[frameIndex];
+                const px = ORIGIN.x + point.x * SCALE.x;
+                const py = ORIGIN.y - point.y * SCALE.y;
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(px, py, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                frameIndex++;
+                setTimeout(animate, animSpeed);
+            }
+
+            animate();
+        }
+
+        function updateMetrics() {
+            const trajectory = ProjectilePhysics.calculateTrajectory(
+                state.velocity,
+                state.angle,
+                state.gravity,
+                state.height
+            );
+
+            state.currentTrajectory = trajectory;
+
+            document.getElementById('tof').textContent = trajectory.timeOfFlight.toFixed(2) + 's';
+            document.getElementById('maxHeight').textContent = trajectory.maxHeight.toFixed(2) + 'm';
+            document.getElementById('range').textContent = trajectory.range.toFixed(2) + 'm';
+            document.getElementById('impactSpeed').textContent = trajectory.impactSpeed.toFixed(2) + ' m/s';
+
+            generateAIInsight(trajectory);
+            render();
+        }
+
+        function generateAIInsight(trajectory) {
+            let insight = '';
+            const angle = state.angle;
+
+            if (angle === 45) {
+                insight = "🎯 Perfect angle! 45° gives maximum range.";
+            } else if (angle > 45) {
+                insight = "📈 High launch angle! Prioritizing height over distance.";
+            } else if (angle < 45) {
+                insight = "🚀 Steep angle! Optimizing for range.";
+            }
+
+            document.getElementById('aiMessage').textContent = insight;
+            document.getElementById('aiTips').innerHTML = `<strong>💡</strong> Range: ${trajectory.range.toFixed(1)}m | Time: ${trajectory.timeOfFlight.toFixed(2)}s`;
+        }
+
+        function startSimulation() {
+            syncControls();
+            updateMetrics();
+            if (!state.isAnimating) {
+                animateProjectile(state.currentTrajectory);
+            }
+        }
+
+        function addToComparison() {
+            if (!state.currentTrajectory) {
+                alert('Launch a projectile first!');
+                return;
+            }
+
+            if (state.trajectories.length >= 4) {
+                alert('Maximum 4 trajectories. Clear some first.');
+                return;
+            }
+
+            const colors = ['#38bdf8', '#ec4899', '#22c55e', '#f59e0b'];
+            const traj = {
+                data: state.currentTrajectory,
+                v: state.velocity,
+                a: state.angle,
+                g: state.gravity,
+                h: state.height,
+                color: colors[state.trajectories.length]
+            };
+
+            state.trajectories.push(traj);
+            updateTrajectoryList();
+            render();
+        }
+
+        function updateTrajectoryList() {
+            const list = document.getElementById('trajectoryList');
+            if (state.trajectories.length === 0) {
+                list.innerHTML = '<p style="color: #64748b; text-align: center; font-size: 0.9em;">No trajectories saved yet</p>';
+                return;
+            }
+
+            list.innerHTML = state.trajectories.map((t, idx) => `
+                <div class="trajectory-item" style="border-left-color: ${t.color};">
+                    <span style="color: ${t.color};">●</span> 
+                    <span>v=${t.v}m/s θ=${t.a}° g=${t.g.toFixed(1)}</span>
+                    <button class="remove-btn" onclick="removeTrajectory(${idx})">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function removeTrajectory(idx) {
+            state.trajectories.splice(idx, 1);
+            updateTrajectoryList();
+            render();
+        }
+
+        function resetAll() {
+            state.trajectories = [];
+            state.currentTrajectory = null;
+            document.getElementById('velocity').value = 30;
+            document.getElementById('angle').value = 45;
+            document.getElementById('height').value = 0;
+            syncControls();
+            updateMetrics();
+            updateTrajectoryList();
+        }
+
+        updateMetrics();
+        updateTrajectoryList();
+    </script>
+</body>
+</html>

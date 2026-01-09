@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimVerse - Physics Learning Platform</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #0f172a;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --accent-dark: #0284c7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --border: #334155;
+            --surface: rgba(30, 41, 59, 0.9);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --bg-tertiary: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent: #0284c7;
+            --accent-dark: #0c63e4;
+            --success: #16a34a;
+            --warning: #d97706;
+            --border: #cbd5e1;
+            --surface: rgba(241, 245, 249, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 2px solid var(--accent);
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(56, 189, 248, 0.1);
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--accent) 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        nav {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        nav a:hover, nav a.active {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .theme-toggle {
+            display: flex;
+            gap: 8px;
+        }
+
+        .theme-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .hero h1 {
+            font-size: 3.5em;
+            background: linear-gradient(135deg, var(--accent) 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 1.3em;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 32px var(--accent);
+        }
+
+        .feature-card h3 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .feature-card a {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px var(--accent);
+        }
+
+        .stats-section {
+            background: var(--surface);
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .stat-box {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            margin-top: 10px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+            color: white;
+            padding: 16px 40px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px var(--accent);
+        }
+
+        footer {
+            background: var(--surface);
+            border-top: 2px solid var(--border);
+            padding: 30px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            margin-top: 60px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.2em;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">🚀 SimVerse</div>
+            <nav>
+                <a href="index.html" class="active">Home</a>
+                <a href="simulator.html">Simulator</a>
+                <a href="ai-tutor.html">AI Tutor</a>
+                <a href="challenges.html">Challenges</a>
+                <a href="analytics.html">Analytics</a>
+            </nav>
+            <div class="theme-toggle">
+                <button class="theme-btn" onclick="setTheme('dark')" title="Dark Theme">🌙</button>
+                <button class="theme-btn" onclick="setTheme('light')" title="Light Theme">☀️</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h1>🚀 SimVerse</h1>
+            <p>Master Physics Through Interactive Learning</p>
+            <p style="font-size: 1em; color: var(--text-secondary);">Experience the power of hands-on simulation, AI-guided learning, and data-driven progress tracking</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>🎯 Interactive Simulator</h3>
+                <p>Real-time projectile motion visualization with dynamic controls. Adjust velocity, angle, and gravity to see instant results.</p>
+                <a href="simulator.html">Launch Simulator →</a>
+            </div>
+
+            <div class="feature-card">
+                <h3>🤖 AI Learning Coach</h3>
+                <p>Get personalized guidance from our AI tutor. Ask questions, get explanations, and learn physics concepts interactively.</p>
+                <a href="ai-tutor.html">Chat with AI →</a>
+            </div>
+
+            <div class="feature-card">
+                <h3>⚡ Challenge Mode</h3>
+                <p>Test your skills with auto-generated physics problems. Solve challenges to unlock achievements and climb the leaderboard.</p>
+                <a href="challenges.html">Start Challenges →</a>
+            </div>
+
+            <div class="feature-card">
+                <h3>📊 Analytics Dashboard</h3>
+                <p>Track your learning progress with detailed analytics. See your improvement, identify weak areas, and set learning goals.</p>
+                <a href="analytics.html">View Analytics →</a>
+            </div>
+
+            <div class="feature-card">
+                <h3>📈 Multi-Trajectory Comparison</h3>
+                <p>Compare up to 4 different trajectories side-by-side. Understand how parameters affect motion visually.</p>
+                <p style="font-size: 0.9em; color: var(--text-secondary);">Feature available in Simulator</p>
+                <a href="simulator.html">Explore →</a>
+            </div>
+
+            <div class="feature-card">
+                <h3>🌍 Multi-Planet Physics</h3>
+                <p>Simulate projectile motion on Earth, Moon, and Mars. Discover how gravity affects motion across the solar system.</p>
+                <p style="font-size: 0.9em; color: var(--text-secondary);">Feature available in Simulator</p>
+                <a href="simulator.html">Explore →</a>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <h2>Why Choose SimVerse?</h2>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Interactive Learning</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">AI Support</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">10+</div>
+                    <div class="stat-label">Challenge Problems</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">Real-time</div>
+                    <div class="stat-label">Progress Tracking</div>
+                </div>
+            </div>
+            <a href="simulator.html" class="cta-button">Get Started Now →</a>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 SimVerse | Master Physics Through Visualization</p>
+        <p style="margin-top: 10px; font-size: 0.9em;">Built for students, teachers, and lifelong learners</p>
+    </footer>
+
+    <script>
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        setTheme(savedTheme);
+    </script>
+</body>
+</html>
